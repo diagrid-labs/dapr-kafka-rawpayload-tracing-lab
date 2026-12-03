@@ -1,0 +1,34 @@
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: "/spring-sdk-subscriber"
+    schedule:
+      interval: weekly
+    groups:
+      dapr:
+        patterns:
+          - "io.dapr*"
+      spring-boot:
+        patterns:
+          - "org.springframework.boot*"
+      quarkus:
+        patterns:
+          - "io.quarkus*"
+          - "io.quarkiverse*"
+    # Nothing is held back on purpose. DaprdKafkaRawPayloadTest runs daprd from
+    # DAPR_IMAGE_TAG (default 1.19.2, set by CI), so a io.dapr* bump that breaks against
+    # that daprd turns CI red. The apache/kafka tag in that test is bumped by hand, together
+    # with docker-compose.yaml.
+
+  # Kafka image in docker-compose.yaml (apache/kafka, pinned to an exact tag).
+  # When Dependabot bumps it, bump the apache/kafka tag in DaprdKafkaRawPayloadTest by hand
+  # too. Nothing fails if the two differ.
+  - package-ecosystem: docker-compose
+    directory: "/"
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly

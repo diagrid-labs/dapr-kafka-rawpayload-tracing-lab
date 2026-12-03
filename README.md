@@ -1,20 +1,22 @@
 # Trace context for raw Kafka messages in Dapr
 
-Two Java apps subscribe to a Kafka topic with `rawPayload: "true"`. The producer doesn't use Dapr, so the XML messages carry no trace context. On Dapr 1.19.0, both apps still get a `traceparent` for every message, and the payload stays untouched.
+Two Java apps subscribe to a Kafka topic with `rawPayload: "true"`. The producer doesn't use Dapr, so the XML messages carry no trace context. On Dapr 1.19.2, both apps still get a `traceparent` for every message, and the payload stays untouched.
 
 - `RawXmlSubscriber.java`: plain Java, no dependencies
-- `spring-sdk-subscriber/`: Spring Boot with the Dapr Java SDK 1.19.0 (`@Topic`)
+- `spring-sdk-subscriber/`: Spring Boot with the Dapr Java SDK 1.19.1 (`@Topic`)
 
 ## Run
 
-Needs the Dapr CLI, Docker, Java 17+ and Maven.
+Needs the Dapr CLI, Docker and Java 21 or newer (check with `java -version`). Maven comes with the project as `./mvnw`.
 
 ```bash
-dapr init --runtime-version 1.19.0
+dapr uninstall --all
+dapr init --runtime-version 1.19.2
+dapr --version
 docker compose up -d
 docker exec kafka-tracing-lab /opt/kafka/bin/kafka-topics.sh \
   --bootstrap-server localhost:19092 --create --if-not-exists --topic payments-incoming
-mvn -q -f spring-sdk-subscriber/pom.xml package -DskipTests
+./spring-sdk-subscriber/mvnw -q -f spring-sdk-subscriber/pom.xml package -DskipTests
 dapr run -f .
 ```
 
@@ -52,6 +54,35 @@ header traceparent=00-4bf92f3577b34da6a3ce929d0e0e4736-3a8de25d5d46ae6e-01 cloud
 - **`traceparent` Kafka header:** Dapr continues the producer's trace (`4bf92f…`).
 - **Payload:** the XML arrives exactly as published.
 - **Read the trace from the HTTP header.** With the Java SDK, `cloudEvent.getTraceParent()` only carries a `traceparent` that came in on the Kafka message; it is `null` for the message without headers.
+
+## Inspect the apps with the Dapr Dev Dashboard
+
+The [Dapr Dev Dashboard](https://github.com/diagridio/dev-dashboard) is a local dev tool that shows the Dapr apps running on your machine. Look at `raw-subscriber` and `spring-sdk-subscriber` that you started with `dapr run -f .`.
+
+Install it on macOS or Linux:
+
+```sh
+curl -sSL https://raw.githubusercontent.com/diagridio/dev-dashboard/main/scripts/install.sh | sh
+```
+
+Or on Windows (PowerShell):
+
+```powershell
+iwr -useb https://raw.githubusercontent.com/diagridio/dev-dashboard/main/scripts/install.ps1 | iex
+```
+
+Start it while the apps are running:
+
+```sh
+diagrid-dev-dashboard
+```
+
+It opens your browser at `http://localhost:9090`. If another process already uses port 9090, start it on another port with `diagrid-dev-dashboard --port <port>`.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/diagridio/dev-dashboard/main/docs/images/applications-dark.png">
+  <img alt="Dapr Dev Dashboard: applications" src="https://raw.githubusercontent.com/diagridio/dev-dashboard/main/docs/images/applications-light.png">
+</picture>
 
 ## Clean up
 

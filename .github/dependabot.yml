@@ -1,0 +1,31 @@
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: "/spring-sdk-subscriber"
+    schedule:
+      interval: weekly
+    groups:
+      dapr:
+        patterns:
+          - "io.dapr*"
+      spring-boot:
+        patterns:
+          - "org.springframework.boot*"
+      quarkus:
+        patterns:
+          - "io.quarkus*"
+          - "io.quarkiverse*"
+    ignore: []
+    # Nothing is held back on purpose. The tests do not start daprd, so no daprd image
+    # tag needs to stay in step with io.dapr*.
+
+  # Kafka image in docker-compose.yaml (apache/kafka, pinned to an exact tag).
+  - package-ecosystem: docker-compose
+    directory: "/"
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly

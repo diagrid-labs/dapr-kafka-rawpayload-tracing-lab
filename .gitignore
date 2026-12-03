@@ -1,2 +1,3 @@
 .dapr/
 target/
+.ci-shared/

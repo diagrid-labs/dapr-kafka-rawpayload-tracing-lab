@@ -49,7 +49,8 @@ class DaprdKafkaRawPayloadTest {
   private static final int APP_PORT = freePort();
   private static final Network NETWORK = Network.newNetwork();
   // Same image and settings as docker-compose.yaml, except the advertised address, which is
-  // the network alias so that daprd can reach the broker.
+  // the network alias so that daprd can reach the broker. Keep this tag equal to the one in
+  // docker-compose.yaml (nothing checks it; Dependabot bumps only the compose file).
   private static final GenericContainer<?> KAFKA =
       new GenericContainer<>(DockerImageName.parse("apache/kafka:3.9.0"))
           .withNetwork(NETWORK)

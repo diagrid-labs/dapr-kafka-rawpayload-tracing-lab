@@ -21,6 +21,8 @@ updates:
     # with docker-compose.yaml.
 
   # Kafka image in docker-compose.yaml (apache/kafka, pinned to an exact tag).
+  # When Dependabot bumps it, bump the apache/kafka tag in DaprdKafkaRawPayloadTest by hand
+  # too. Nothing fails if the two differ.
   - package-ecosystem: docker-compose
     directory: "/"
     schedule:

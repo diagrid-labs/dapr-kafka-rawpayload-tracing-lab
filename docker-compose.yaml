@@ -1,7 +1,7 @@
 # Single-node Kafka (KRaft) on localhost:19092.
 services:
   kafka:
-    image: apache/kafka:3.9.0
+    image: apache/kafka:4.3.1
     container_name: kafka-tracing-lab
     ports:
       - "19092:19092"

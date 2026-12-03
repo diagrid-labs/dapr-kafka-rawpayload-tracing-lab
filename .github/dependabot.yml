@@ -15,7 +15,6 @@ updates:
         patterns:
           - "io.quarkus*"
           - "io.quarkiverse*"
-    ignore: []
     # Nothing is held back on purpose. DaprdKafkaRawPayloadTest runs daprd from
     # DAPR_IMAGE_TAG (default 1.19.2, set by CI), so a io.dapr* bump that breaks against
     # that daprd turns CI red. The apache/kafka tag in that test is bumped by hand, together
